@@ -1,7 +1,7 @@
 import { workflow, node, links } from '@n8n-as-code/transformer';
 
 // <workflow-map>
-// Workflow : Petso Post Sales & Courier Case Management
+// Workflow : Customer Service Automation — Post-Sales & Delivery Management
 // Nodes   : 26  |  Connections: 30
 //
 // NODE INDEX
@@ -82,16 +82,15 @@ import { workflow, node, links } from '@n8n-as-code/transformer';
 // </workflow-map>
 
 // ╔══════════════════════════════════════════════════════════════════════╗
-// ║       PETSO POST-SALES & COURIER CASE MANAGEMENT AUTOMATION         ║
+// ║     CUSTOMER SERVICE AUTOMATION — POST-SALES & DELIVERY MANAGEMENT   ║
 // ║                      Plain-English Overview                         ║
 // ╠══════════════════════════════════════════════════════════════════════╣
 // ║                                                                      ║
-// ║  WHAT THIS AUTOMATION DOES (for Danny):                              ║
-// ║  ─────────────────────────────────────                               ║
-// ║  Every time a customer contacts Petso after buying something —       ║
-// ║  whether through Gmail, the Petso Shopify store, or any of our       ║
-// ║  7 brand websites (Catlink, Petkit, Okeydoggy, CMisstree, Cature,    ║
-// ║  ZodiacPet, Pidan) — this automation automatically:                  ║
+// ║  WHAT THIS AUTOMATION DOES:                                         ║
+// ║  ─────────────────────────────                                       ║
+// ║  Every time a customer contacts your business after a purchase —     ║
+// ║  whether through Gmail, your Shopify store, or any of your           ║
+// ║  brand websites — this automation automatically:                  ║
 // ║                                                                      ║
 // ║  1.  CATCHES the message (Gmail, Shopify, or website form)           ║
 // ║  2.  CLEANS & STANDARDISES all data into one common format           ║
@@ -106,28 +105,27 @@ import { workflow, node, links } from '@n8n-as-code/transformer';
 // ║  11. ESCALATES by opening a Zendesk ticket when needed               ║
 // ║  12. LOGS every action in Notion Audit Trail for reporting           ║
 // ║                                                                      ║
-// ║  BRANDS COVERED:                                                     ║
-// ║    Petso (Shopify) · Catlink · Petkit · Okeydoggy                    ║
-// ║    CMisstree · Cature · ZodiacPet · Pidan                            ║
+// ║  BRANDS/CHANNELS COVERED:                                            ║
+// ║    Primary Store (Shopify) · 7 Additional Brand Websites             ║
+// ║    (Customizable based on your business structure)                   ║
 // ║                                                                      ║
 // ║  CONNECTED ACCOUNTS:                                                 ║
 // ║    Gmail · Shopify · Notion · Zendesk · OpenAI · AfterShip           ║
 // ║                                                                      ║
-// ║  ⚠  PLACEHOLDERS TO REPLACE BEFORE GOING LIVE:                      ║
+// ║  ⚠  CONFIGURATION REQUIRED BEFORE DEPLOYMENT:                       ║
 // ║    POST_SALES_DB_ID_PLACEHOLDER   → your Notion Post Sales DB id     ║
 // ║    AUDIT_TRAIL_DB_ID_PLACEHOLDER  → your Notion Audit Trail DB id    ║
-// ║    AFTERSHIP_API_KEY_PLACEHOLDER  → your AfterShip API key           ║
-// ║    officer.a/b/c@petso.com.au     → real staff email addresses       ║
-// ║    manager@petso.com.au           → real manager email address       ║
+// ║    AFTERSHIP_API_KEY_PLACEHOLDER  → your courier tracking API key    ║
+// ║    ${STAFF_OFFICER_*_EMAIL}       → staff team email addresses       ║
+// ║    ${STAFF_MANAGER_EMAIL}         → manager email address            ║
 // ╚══════════════════════════════════════════════════════════════════════╝
 
 @workflow({
-    id: "ViYWsThCI9Y5kMiO",
-    name: "Petso Post Sales & Courier Case Management",
+    name: "Customer Service Automation — Post-Sales & Delivery Management",
     active: true,
     settings: {executionOrder:"v1",binaryMode:"separate",availableInMCP:false,callerPolicy:"workflowsFromSameOwner"}
 })
-export class PetsoPostSalesCourierCaseManagementWorkflow {
+export class CustomerServiceAutomationWorkflow {
 
     // ══════════════════════════════════════════════════════════════════
     //  PHASE 1 — TRIGGERS  (The Entry Points)
@@ -162,105 +160,105 @@ export class PetsoPostSalesCourierCaseManagementWorkflow {
     };
 
     // TRIGGER 2 — Shopify
-    // Listens for new orders on the Petso Shopify store.
+    // Listens for new orders on your Shopify store.
     // Every new order automatically enters the case pipeline for tracking.
-    // Account used: Petso Shopify (7i4oBnQFRCeyGCXS)
+    // Account used: Shopify store connection (configured in n8n credentials)
     @node({
         name: "Shopify Trigger",
         type: "n8n-nodes-base.shopifyTrigger",
         version: 1,
         position: [100, 300],
-        credentials: {shopifyAccessTokenApi:{id:"7i4oBnQFRCeyGCXS",name:"Petso Shopify"}}
+        credentials: {shopifyAccessTokenApi:{id:"SHOPIFY_CREDENTIAL_ID",name:"Shopify store connection"}}
     })
     ShopifyTrigger = {
         "topic": "orders/create"
     };
 
-    // TRIGGERS 3–9 — WordPress Brand Websites
-    // Each brand website has a contact/issue form that POSTs data here
-    // when a customer submits it. One webhook URL per brand.
+    // TRIGGERS 3–9 — Additional Brand/Website Webhooks
+    // Each additional brand/website has a contact/issue form that POSTs data here
+    // when a customer submits it. One webhook URL per brand/channel.
     // No account credentials needed — the websites POST directly.
     @node({
-        name: "WP Petkit",
+        name: "Webhook Brand 1",
         type: "n8n-nodes-base.webhook",
         version: 2,
         position: [100, 500]
     })
-    WpPetkit = {
+    WebhookBrand1 = {
         "httpMethod": "POST",
-        "path": "wp-petkit-issue",
+        "path": "webhook-brand-1",
         "responseMode": "onReceived"
     };
 
     @node({
-        name: "WP Catlink",
+        name: "Webhook Brand 2",
         type: "n8n-nodes-base.webhook",
         version: 2,
         position: [100, 680]
     })
-    WpCatlink = {
+    WebhookBrand2 = {
         "httpMethod": "POST",
-        "path": "wp-catlink-issue",
+        "path": "webhook-brand-2",
         "responseMode": "onReceived"
     };
 
     @node({
-        name: "WP Okeydoggy",
+        name: "Webhook Brand 3",
         type: "n8n-nodes-base.webhook",
         version: 2,
         position: [100, 860]
     })
-    WpOkeydoggy = {
+    WebhookBrand3 = {
         "httpMethod": "POST",
-        "path": "wp-okeydoggy-issue",
+        "path": "webhook-brand-3",
         "responseMode": "onReceived"
     };
 
     @node({
-        name: "WP CMisstree",
+        name: "Webhook Brand 4",
         type: "n8n-nodes-base.webhook",
         version: 2,
         position: [100, 1040]
     })
-    WpCmisstree = {
+    WebhookBrand4 = {
         "httpMethod": "POST",
-        "path": "wp-cmisstree-issue",
+        "path": "webhook-brand-4",
         "responseMode": "onReceived"
     };
 
     @node({
-        name: "WP Cature",
+        name: "Webhook Brand 5",
         type: "n8n-nodes-base.webhook",
         version: 2,
         position: [100, 1220]
     })
-    WpCature = {
+    WebhookBrand5 = {
         "httpMethod": "POST",
-        "path": "wp-cature-issue",
+        "path": "webhook-brand-5",
         "responseMode": "onReceived"
     };
 
     @node({
-        name: "WP ZodiacPet",
+        name: "Webhook Brand 6",
         type: "n8n-nodes-base.webhook",
         version: 2,
         position: [100, 1400]
     })
-    WpZodiacpet = {
+    WebhookBrand6 = {
         "httpMethod": "POST",
-        "path": "wp-zodiacpet-issue",
+        "path": "webhook-brand-6",
         "responseMode": "onReceived"
     };
 
     @node({
-        name: "WP Pidan",
+        name: "Webhook Brand 7",
         type: "n8n-nodes-base.webhook",
         version: 2,
         position: [100, 1580]
     })
-    WpPidan = {
+    WebhookBrand7 = {
         "httpMethod": "POST",
-        "path": "wp-pidan-issue",
+        "path": "webhook-brand-7",
         "responseMode": "onReceived"
     };
 
@@ -341,19 +339,19 @@ export class PetsoPostSalesCourierCaseManagementWorkflow {
     })
     AiCaseClassifier = {
         "options": {
-            "systemMessage": "You are a post-sales case classifier for Petso, a pet product company with brands: Petso Shopify, Catlink, Petkit, Okeydoggy, CMisstree, Cature, ZodiacPet, Pidan.\nAnalyze the input and respond ONLY with a JSON object:\n{\n  \"issue_type\": \"delivery_delay|missing_item|damaged|complaint|return|refund|replacement|inquiry\",\n  \"priority\": \"critical|high|medium|low\",\n  \"sentiment\": \"positive|neutral|negative\",\n  \"requires_courier_followup\": true|false,\n  \"suggested_action\": \"brief recommended action\",\n  \"estimated_resolution_days\": 1-14,\n  \"language\": \"en|zh|es|other\"\n}\nPriority: critical=refund>$500 or legal threat. high=missing/damaged/5+ days late. medium=2-5days late/complaint/return. low=inquiry/feedback."
+            "systemMessage": "You are a post-sales customer service case classifier for an e-commerce business.\nAnalyze the customer issue and respond ONLY with a JSON object:\n{\n  \"issue_type\": \"delivery_delay|missing_item|damaged|complaint|return|refund|replacement|inquiry\",\n  \"priority\": \"critical|high|medium|low\",\n  \"sentiment\": \"positive|neutral|negative\",\n  \"requires_courier_followup\": true|false,\n  \"suggested_action\": \"brief recommended action\",\n  \"estimated_resolution_days\": 1-14,\n  \"language\": \"en|other\"\n}\nPriority guidelines: critical=high-value refund or legal threat. high=missing/damaged/5+ days late. medium=2-5 days late/complaint/return. low=inquiry/feedback."
         }
     };
 
     // The language model (GPT-4o-mini) attached to the classifier above.
     // Fast, accurate, and cost-effective for classification tasks.
-    // Account used: OpenAI (ULZlfoRrpn5RaOco)
+    // Account used: OpenAI account (configured in n8n credentials)
     @node({
         name: "OpenAI Model",
         type: "@n8n/n8n-nodes-langchain.lmChatOpenAi",
         version: 1.3,
         position: [720, 1060],
-        credentials: {openAiApi:{id:"ULZlfoRrpn5RaOco",name:"OpenAi account"}}
+        credentials: {openAiApi:{id:"OPENAI_CREDENTIAL_ID",name:"OpenAI account"}}
     })
     OpenaiModel = {
         "model": {
@@ -421,13 +419,13 @@ export class PetsoPostSalesCourierCaseManagementWorkflow {
 
     // Queries Notion for an existing record matching the Order ID.
     // If found → skip (duplicate). If not found → proceed to create.
-    // Account used: Notion (ObWxC9e9Z4Dyygf7)
+    // Account used: Notion workspace connection (configured in n8n credentials)
     @node({
         name: "Dedup Check",
         type: "n8n-nodes-base.notion",
         version: 2,
         position: [1320, 840],
-        credentials: {notionApi:{id:"ObWxC9e9Z4Dyygf7",name:"Notion"}}
+        credentials: {notionApi:{id:"NOTION_CREDENTIAL_ID",name:"Notion"}}
     })
     DedupCheck = {
         "resource": "databasePage",
@@ -469,13 +467,13 @@ export class PetsoPostSalesCourierCaseManagementWorkflow {
     // ══════════════════════════════════════════════════════════════════
 
     // Creates the case card in Notion with all 17 fields populated.
-    // Account used: Notion (ObWxC9e9Z4Dyygf7)
+    // Account used: Notion workspace connection (configured in n8n credentials)
     @node({
         name: "Create Notion Case",
         type: "n8n-nodes-base.notion",
         version: 2,
         position: [1620, 840],
-        credentials: {notionApi:{id:"ObWxC9e9Z4Dyygf7",name:"Notion"}}
+        credentials: {notionApi:{id:"NOTION_CREDENTIAL_ID",name:"Notion"}}
     })
     CreateNotionCase = {
         "resource": "databasePage",
@@ -596,6 +594,7 @@ export class PetsoPostSalesCourierCaseManagementWorkflow {
 
     // Looks up the brand and priority to determine the right officer.
     // Critical cases bypass brand routing and go straight to the manager.
+    // Uses environment variables for email configuration.
     @node({
         name: "Assign Officer",
         type: "n8n-nodes-base.code",
@@ -604,7 +603,7 @@ export class PetsoPostSalesCourierCaseManagementWorkflow {
     })
     AssignOfficer = {
         "mode": "runOnceForEachItem",
-        "jsCode": "const brand = ($input.item.json.brand ?? '').toLowerCase();\nconst priority = $input.item.json.output?.priority ?? 'low';\nconst officers = {\n  catlink:   { name: 'Officer A', email: 'officer.a@petso.com.au' },\n  petkit:    { name: 'Officer B', email: 'officer.b@petso.com.au' },\n  okeydoggy: { name: 'Officer C', email: 'officer.c@petso.com.au' },\n  cmisstree: { name: 'Officer C', email: 'officer.c@petso.com.au' },\n  cature:    { name: 'Officer B', email: 'officer.b@petso.com.au' },\n  zodiacpet: { name: 'Officer A', email: 'officer.a@petso.com.au' },\n  pidan:     { name: 'Officer A', email: 'officer.a@petso.com.au' },\n  default:   { name: 'Officer A', email: 'officer.a@petso.com.au' }\n};\nconst manager = { name: 'Manager', email: 'manager@petso.com.au' };\nconst assignee = priority === 'critical' ? manager : (officers[brand] ?? officers.default);\nreturn { json: { ...$input.item.json, assigned_officer: assignee.name, assigned_email: assignee.email, assignment_reason: priority === 'critical' ? 'Critical - escalated to manager' : 'Brand specialist' } };"
+        "jsCode": "const brand = ($input.item.json.brand ?? '').toLowerCase();\nconst priority = $input.item.json.output?.priority ?? 'low';\nconst officers = {\n  'brand-1':   { name: 'Primary Officer', email: process.env.STAFF_OFFICER_PRIMARY_EMAIL },\n  'brand-2':    { name: 'Secondary Officer', email: process.env.STAFF_OFFICER_SECONDARY_EMAIL },\n  'brand-3': { name: 'Tertiary Officer', email: process.env.STAFF_OFFICER_TERTIARY_EMAIL },\n  'brand-4': { name: 'Primary Officer', email: process.env.STAFF_OFFICER_PRIMARY_EMAIL },\n  'brand-5':    { name: 'Secondary Officer', email: process.env.STAFF_OFFICER_SECONDARY_EMAIL },\n  'brand-6':    { name: 'Tertiary Officer', email: process.env.STAFF_OFFICER_TERTIARY_EMAIL },\n  'brand-7':     { name: 'Primary Officer', email: process.env.STAFF_OFFICER_PRIMARY_EMAIL },\n  default:   { name: 'Primary Officer', email: process.env.STAFF_OFFICER_PRIMARY_EMAIL }\n};\nconst manager = { name: 'Manager', email: process.env.STAFF_MANAGER_EMAIL };\nconst assignee = priority === 'critical' ? manager : (officers[brand] ?? officers.default);\nreturn { json: { ...$input.item.json, assigned_officer: assignee.name, assigned_email: assignee.email, assignment_reason: priority === 'critical' ? 'Critical - escalated to manager' : 'Brand specialist' } };"
     };
 
     // ══════════════════════════════════════════════════════════════════
@@ -624,13 +623,13 @@ export class PetsoPostSalesCourierCaseManagementWorkflow {
     // ══════════════════════════════════════════════════════════════════
 
     // Sends the instant new-case alert email to the responsible officer.
-    // Account used: Gmail (SojK14h00SN7Q436)
+    // Account used: Gmail account (configured in n8n credentials)
     @node({
         name: "Notify Officer",
         type: "n8n-nodes-base.gmail",
         version: 2,
         position: [2220, 840],
-        credentials: {gmailOAuth2:{id:"SojK14h00SN7Q436",name:"Gmail account"}}
+        credentials: {gmailOAuth2:{id:"GMAIL_CREDENTIAL_ID",name:"Gmail account"}}
     })
     NotifyOfficer = {
         "operation": "sendEmail",
@@ -719,13 +718,13 @@ export class PetsoPostSalesCourierCaseManagementWorkflow {
 
     // Updates the Notion case card with the latest courier status
     // and writes the timestamp of when it was last checked.
-    // Account used: Notion (ObWxC9e9Z4Dyygf7)
+    // Account used: Notion workspace connection (configured in n8n credentials)
     @node({
         name: "Update Courier Status",
         type: "n8n-nodes-base.notion",
         version: 2,
         position: [3120, 620],
-        credentials: {notionApi:{id:"ObWxC9e9Z4Dyygf7",name:"Notion"}}
+        credentials: {notionApi:{id:"NOTION_CREDENTIAL_ID",name:"Notion"}}
     })
     UpdateCourierStatus = {
         "resource": "databasePage",
@@ -780,13 +779,13 @@ export class PetsoPostSalesCourierCaseManagementWorkflow {
 
     // Sends a follow-up reminder to the assigned officer after the wait.
     // Subject: [FOLLOW-UP REQUIRED] Case PSC-... - Customer Name
-    // Account used: Gmail (SojK14h00SN7Q436)
+    // Account used: Gmail account (configured in n8n credentials)
     @node({
         name: "Send Reminder",
         type: "n8n-nodes-base.gmail",
         version: 2,
         position: [2820, 840],
-        credentials: {gmailOAuth2:{id:"SojK14h00SN7Q436",name:"Gmail account"}}
+        credentials: {gmailOAuth2:{id:"GMAIL_CREDENTIAL_ID",name:"Gmail account"}}
     })
     SendReminder = {
         "operation": "sendEmail",
@@ -843,13 +842,13 @@ export class PetsoPostSalesCourierCaseManagementWorkflow {
     // ══════════════════════════════════════════════════════════════════
 
     // Creates the Zendesk support ticket with full case context.
-    // Account used: Zendesk (7yDsGF5OPOj8KBHo)
+    // Account used: Zendesk account (configured in n8n credentials)
     @node({
         name: "Create Zendesk Ticket",
         type: "n8n-nodes-base.zendesk",
         version: 1,
         position: [3420, 840],
-        credentials: {zendeskApi:{id:"7yDsGF5OPOj8KBHo",name:"Zendesk account"}}
+        credentials: {zendeskApi:{id:"ZENDESK_CREDENTIAL_ID",name:"Zendesk account"}}
     })
     CreateZendeskTicket = {
         "resource": "ticket",
@@ -877,13 +876,13 @@ export class PetsoPostSalesCourierCaseManagementWorkflow {
 
     // Writes a structured log entry to the Notion Audit Trail database.
     // Called at the end of every case AND daily by the scheduler.
-    // Account used: Notion (ObWxC9e9Z4Dyygf7)
+    // Account used: Notion workspace connection (configured in n8n credentials)
     @node({
         name: "Audit Logger",
         type: "n8n-nodes-base.notion",
         version: 2,
         position: [3720, 840],
-        credentials: {notionApi:{id:"ObWxC9e9Z4Dyygf7",name:"Notion"}}
+        credentials: {notionApi:{id:"NOTION_CREDENTIAL_ID",name:"Notion"}}
     })
     AuditLogger = {
         "resource": "databasePage",
@@ -967,13 +966,13 @@ export class PetsoPostSalesCourierCaseManagementWorkflow {
         // All 9 channel triggers send data to the normalization step
         this.GmailTrigger.out(0).to(this.NormalizeData.in(0));
         this.ShopifyTrigger.out(0).to(this.NormalizeData.in(0));
-        this.WpPetkit.out(0).to(this.NormalizeData.in(0));
-        this.WpCatlink.out(0).to(this.NormalizeData.in(0));
-        this.WpOkeydoggy.out(0).to(this.NormalizeData.in(0));
-        this.WpCmisstree.out(0).to(this.NormalizeData.in(0));
-        this.WpCature.out(0).to(this.NormalizeData.in(0));
-        this.WpZodiacpet.out(0).to(this.NormalizeData.in(0));
-        this.WpPidan.out(0).to(this.NormalizeData.in(0));
+        this.WebhookBrand1.out(0).to(this.NormalizeData.in(0));
+        this.WebhookBrand2.out(0).to(this.NormalizeData.in(0));
+        this.WebhookBrand3.out(0).to(this.NormalizeData.in(0));
+        this.WebhookBrand4.out(0).to(this.NormalizeData.in(0));
+        this.WebhookBrand5.out(0).to(this.NormalizeData.in(0));
+        this.WebhookBrand6.out(0).to(this.NormalizeData.in(0));
+        this.WebhookBrand7.out(0).to(this.NormalizeData.in(0));
 
         // Clean data goes to AI for classification
         this.NormalizeData.out(0).to(this.AiCaseClassifier.in(0));

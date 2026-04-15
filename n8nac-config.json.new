@@ -1,0 +1,21 @@
+{
+  "activeInstanceId": "your-n8n-instance-id-here",
+  "accounts": [
+    {
+      "id": "your-n8n-instance-id-here",
+      "name": "your-instance-name.app.n8n.cloud",
+      "tokenUrl": "https://your-instance-name.app.n8n.cloud",
+      "host": "https://your-instance-name.app.n8n.cloud",
+      "credentials": {},
+      "projectId": "YOUR_PROJECT_ID_HERE",
+      "workspacePath": ".",
+      "instanceIdentifier": "your_instance_identifier",
+      "workflowDir": "workflows/your_instance_identifier/personal"
+    }
+  ],
+  "host": "https://your-instance-name.app.n8n.cloud",
+  "credentials": {},
+  "projectId": "YOUR_PROJECT_ID_HERE",
+  "instanceIdentifier": "your_instance_identifier",
+  "workflowDir": "workflows/your_instance_identifier/personal"
+}

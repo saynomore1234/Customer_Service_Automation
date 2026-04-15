@@ -1,7 +1,22 @@
 {
+  "version": 2,
+  "activeInstanceId": "legacy-https-aus2026-app-n8n-cloud-NSCCo2wdJ5gFUjch",
+  "instances": [
+    {
+      "id": "legacy-https-aus2026-app-n8n-cloud-NSCCo2wdJ5gFUjch",
+      "name": "aus2026.app.n8n.cloud",
+      "host": "https://aus2026.app.n8n.cloud",
+      "syncFolder": "workflows",
+      "projectId": "NSCCo2wdJ5gFUjch",
+      "projectName": "Personal",
+      "instanceIdentifier": "aus2026_cloud_jc_m",
+      "workflowDir": "workflows/aus2026_cloud_jc_m/personal"
+    }
+  ],
   "host": "https://aus2026.app.n8n.cloud",
   "syncFolder": "workflows",
   "projectId": "NSCCo2wdJ5gFUjch",
   "projectName": "Personal",
-  "instanceIdentifier": "aus2026_cloud_jc_m"
+  "instanceIdentifier": "aus2026_cloud_jc_m",
+  "workflowDir": "workflows/aus2026_cloud_jc_m/personal"
 }
